@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance</title>
+</head>
+<body>
+  <h2>Face Attendance</h2>
+  <video id="video" autoplay width="320" height="240"></video>
+  <br>
+  <button onclick="capture()">Mark Attendance</button>
+  <p id="status"></p>
+
+  <script>
+    const video = document.getElementById('video');
+    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+      video.srcObject = stream;
+    });
+
+    function capture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 240;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+
+      canvas.toBlob(async blob => {
+        const fileName = `attendance_${Date.now()}.jpg`;
+
+        const formData = new FormData();
+        formData.append("file", blob, fileName);
+
+        await fetch("https://YOUR_UPLOAD_API", {
+          method: "POST",
+          body: formData
+        });
+
+        document.getElementById('status').innerText = "Uploaded for processing...";
+      }, "image/jpeg");
+    }
+  </script>
+</body>
+</html>
